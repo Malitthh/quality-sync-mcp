@@ -1,44 +1,24 @@
-Generate test cases for: $ARGUMENTS
+---
+description: Write test cases from a ticket or from the running product
+argument-hint: SHOP-2 | Checkout | SHOP-2 Checkout
+---
 
-The argument can be:
-- A module name e.g. "Bookings" — explore the live app
-- A ticket key e.g. "AUT-108" — generate from AC
-- A ticket key + module e.g. "AUT-108 Bookings" — use both
+Write test cases for: $ARGUMENTS
 
-STEP 1 — Determine source:
-- If argument contains a ticket key (pattern AUT-XXX), use jira_get_ticket to read the ticket and extract acceptance criteria.
-- If argument is a module name only, use Chrome to browse the live app.
-- If both, do both.
+1. **Learn.** For a ticket, read it with `jira_get_ticket`. For an area, look at the product in the browser.
+   Test cases that come from guesses are worthless: if you can see neither, stop and say so.
+2. **Look at what exists** with `qmetry_get_test_cases` for the folder. Do not write the same test twice.
+3. **Find the risks.** What would hurt a user or the business here? List three to five.
+4. **Choose tests** that cover these risks. Use:
+   - one normal journey
+   - the edges of every limit: just below, on it, just above
+   - wrong and missing input
+   - users without permission
+   - what happens after a failure or a step back
+5. **Show a table** with summary, risk and priority. Wait for a yes.
+6. **Create them** with `qmetry_create_test_cases_bulk` (one: `qmetry_create_test_case`) in the folder from CLAUDE.md.
+   If some fail, send only the failed ones again.
 
-STEP 2 — Explore the application:
-Using Chrome browser, log into the QA environment as the appropriate user type from CLAUDE.md.
-Navigate to the relevant module. Do NOT generate TCs from assumptions.
+Every step has one action and one result that a tester can see. "Works correctly" is not a result.
 
-Actually explore:
-- All available tabs, filters, and views
-- Search and filter behaviour
-- Open a record — all fields and available actions
-- Try to trigger empty states, validation errors
-- Status transitions and approval flows
-- Edge cases: max length, special characters, back navigation
-
-Think about real business flows:
-- What does a real user do here daily?
-- What could go wrong from a business perspective?
-- What data integrity issues could occur?
-
-STEP 3 — Generate and create TCs:
-For each test case:
-- Write a clear summary following the naming convention in CLAUDE.md
-- Write clear step-by-step actions
-- Write specific expected results per step
-- Assign appropriate priority (High/Medium/Low)
-- Add relevant labels (e.g. smoke, regression, module name)
-
-Use qmetry_create_test_cases_bulk to create all TCs at once in the correct folder.
-
-Coverage must include:
-- Happy path flows (all key user journeys)
-- Negative scenarios (invalid inputs, wrong permissions)
-- Edge cases (empty states, boundary values, concurrent actions)
-- Business flow validations (status transitions, approval chains)
+To change the status of a finished test case later, use `qmetry_update_tc_status`.
