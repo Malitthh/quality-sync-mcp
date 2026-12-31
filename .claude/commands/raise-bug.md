@@ -1,24 +1,16 @@
-Raise a bug ticket in Jira. $ARGUMENTS
+---
+description: Report a bug in Jira with everything a developer needs
+argument-hint: coupon is taken off twice in checkout, high
+---
 
-Parse the argument to extract bug details. The argument format is flexible — the user may provide:
-- Just a short description: "booking confirmation email not sent"
-- Description + severity: "login fails on mobile HIGH"
-- Description + module: "Bookings: filter not working after pagination"
+Report this bug: $ARGUMENTS
 
-If the argument does not contain enough detail, ask the user for:
-1. Steps to reproduce (numbered)
-2. Expected result
-3. Actual result
-4. Severity (Critical/High/Medium/Low — refer to CLAUDE.md for the guide)
-5. Affected user type (admin/merchant/customer)
+1. **Is it known?** Search with `jira_query_board`: `project = KEY AND issuetype = Bug AND summary ~ "one important word"`.
+   The project key is in CLAUDE.md. If a ticket looks the same, show it and ask before you create a second one.
+2. **Collect the facts.** You need: steps, expected result, actual result, severity, environment and affected users.
+   Ask for what is missing. Never invent a step or a result.
+3. **Check the severity** with the list in CLAUDE.md. If the user chose another one, say why you disagree, in one sentence.
+4. **Show the bug** by calling `jira_create_bug` with `dry_run: true`, together with the steps. Wait for a yes.
+5. **Create it** and give the key and the link.
 
-If Chrome is open and the bug is still visible in the browser, take a screenshot first.
-
-Then use jira_create_bug to create the ticket with:
-- Project key: from CLAUDE.md
-- Full structured description
-- Correct priority based on severity
-- Environment: QA
-- Relevant labels
-
-After creating, output the ticket key and URL so the user can navigate directly to it.
+A good summary says what is broken and where: "Coupon is taken off twice after going back to the cart".

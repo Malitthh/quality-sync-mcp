@@ -1,43 +1,35 @@
-Retest the following Jira tickets: $ARGUMENTS
+---
+description: Check a fixed ticket in the browser and write down the result
+argument-hint: SHOP-1 SHOP-3
+---
 
-Follow these steps for EACH ticket in the list:
+Retest these tickets: $ARGUMENTS
 
-1. Use jira_get_ticket to read the full ticket details including description, steps to reproduce, and expected behaviour.
+Read all of them with `jira_get_tickets` (one: `jira_get_ticket`). Then for each ticket:
 
-2. Using Chrome browser, log into the QA environment as the appropriate user type (admin/merchant/customer) based on the ticket context. Use credentials from CLAUDE.md.
+1. Read the description **and** the comments. The latest comment often says what was changed.
+2. Open the test environment from CLAUDE.md in the browser. If a login is needed, ask the user to sign in.
+   Without a browser, ask the user to do the steps and to tell you what they see.
+3. Follow the steps of the ticket exactly. Compare with the expected result.
+4. Check two things next to the fix that could be broken by it.
+5. Show the comment below and the new status. Wait for a yes.
+6. Save the comment with `jira_add_comment` and move the ticket with `jira_update_status`.
+   Passed: the status that means finished. Failed: back to the developer.
 
-3. Follow the exact reproducible steps from the ticket. Do not skip any steps.
+```text
+RETEST: PASS or FAIL
 
-4. Verify the fix is working end to end.
+Steps:
+1. what you did
 
-5. Check surrounding functionality for regression — anything adjacent to what was fixed.
+Result: what you saw
 
-6. Take a screenshot of the final state (passing or failing).
+Also checked:
+- first thing next to the fix
 
-7. Use jira_add_comment to add a comment to the ticket with this format:
-   ---
-   RETEST RESULT: [PASS / FAIL]
-   
-   Steps followed:
-   [list the steps you performed]
-   
-   What was verified:
-   [describe what you confirmed is working or broken]
-   
-   Regression check: [Pass / Issues found — describe any]
-   
-   Tested by: [your name from CLAUDE.md]
-   Environment: QA
-   Date: [today's date]
-   ---
+Tested by: name from CLAUDE.md, date, environment and browser
+```
 
-8. If the ticket FAILS retest:
-   - Use jira_update_status to move it back to "In Progress"
-   - Tag the assigned developer in the comment
+Write PASS only when you saw the right result yourself. If a step was not possible, the result is NOT TESTED, with the reason.
 
-9. If the ticket PASSES retest:
-   - Use jira_update_status to move it to "Done" or "Closed" as appropriate
-
-Process ALL tickets in the list before summarising. At the end, give a summary table:
-| Ticket | Summary | Result |
-|--------|---------|--------|
+End with a table: Ticket, Summary, Result.

@@ -1,29 +1,28 @@
-Manage or query the Autara Jira board. $ARGUMENTS
+---
+description: Search, move or assign Jira tickets
+argument-hint: show my open bugs | move SHOP-1 to Done | assign SHOP-3 to Ada Lind
+---
 
-Parse the argument to understand what the user wants. Examples:
+Work with the Jira board: $ARGUMENTS
 
-"show sprint" → use jira_query_board with JQL: project = AUT AND sprint in openSprints() ORDER BY status ASC
+The project key is in CLAUDE.md. Below it is written as KEY.
 
-"show in progress" → JQL: project = AUT AND status = "In Progress" ORDER BY assignee ASC
+## Search
 
-"show bugs" → JQL: project = AUT AND issuetype = Bug AND status != Done ORDER BY priority DESC
+Use `jira_query_board`. Build the JQL from the request:
 
-"show critical bugs" → JQL: project = AUT AND issuetype = Bug AND priority = Highest AND status != Done
+| Request          | JQL                                                                              |
+| ---------------- | -------------------------------------------------------------------------------- |
+| show sprint      | `project = KEY AND sprint in openSprints() ORDER BY status`                      |
+| show in progress | `project = KEY AND statusCategory = "In Progress" ORDER BY assignee`             |
+| show open bugs   | `project = KEY AND issuetype = Bug AND statusCategory != Done ORDER BY priority` |
+| show X's tickets | `project = KEY AND assignee = "X" AND statusCategory != Done`                    |
+| show a label     | `project = KEY AND labels = checkout AND statusCategory != Done`                 |
 
-"show [name]'s tickets" → JQL: project = AUT AND assignee = "[name]" AND status != Done
+Show a table with Key, Summary, Status, Assignee and Priority. When `total` is larger than `shown`, say so.
 
-"show bookings tickets" → JQL: project = AUT AND labels = bookings AND status != Done
+## Change
 
-"move AUT-108 to done" → use jira_update_status for ticket AUT-108 with transition "Done"
-
-"move AUT-108,AUT-109 to in progress" → use jira_update_status for each ticket
-
-"assign AUT-108 to [name]" → use jira_assign_ticket
-
-"show completed last sprint" → JQL: project = AUT AND sprint in closedSprints() AND status = Done ORDER BY updated DESC
-
-Format the results as a clean table:
-| Key | Summary | Status | Assignee | Priority |
-|-----|---------|--------|----------|----------|
-
-If the argument is ambiguous, make a reasonable interpretation and execute it.
+- "move" means `jira_update_status`. Use the name of the status. When it is not allowed, show where the ticket can go and ask.
+- "assign" means `jira_assign_ticket`. When the name fits more than one person, ask which one.
+- For more than one ticket, call the tool with `dry_run: true` first, show the list and wait for a yes.
